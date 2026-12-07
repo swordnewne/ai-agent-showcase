@@ -1,96 +1,86 @@
-# AI Agent Showcase — 从需求到落地的工程实践
+# AI Agent Showcase — 从需求到可验证系统
 
-> **一句话定位**：从模糊业务需求出发，独立完成方案设计、工程实现与效果量化的全链路 AI 工程实践。
+> 从模糊业务需求出发，完成方案设计、工程实现、故障约束与离线验证。这里展示可公开的工程核心，不公开生产凭据、账户信息或内部运维配置。
 
----
+## 重点项目
 
-## 🏆 重点项目：A 股盘前研究流水线（2026-10 全新重构）
+### 1. 多市场自治交易 Agent：QQQ 与加密货币
 
-**业务场景**：每个交易日 08:05 自动生成盘前研究报告——全市场连涨候选筛选、五源新闻证据分析、模型评分与风险闸门、盘后回填结算，全链路自动化运行。
+一套共享决策内核，通过市场配置隔离加密货币与美股指数映射合约，支持多模型独立组合。重点不是预测收益率，而是让模型判断在真实执行边界中保持可审计、可恢复、可停止。
 
-```
-07:50  五源新闻归档（新浪/华尔街见闻/新华社/政府网/财联社）
-08:05  BaoStock 候选筛选（PIT 查询，61 日完整性逐只校验）
-       → 节点1：DeepSeek 全量新闻语义分析（证据快照落盘，哈希绑定）
-       → 冻结量表纯脚本预评（v1.0，规则版本化，不因当日分布临时调整）
-       → 节点2：逐只模型评审（独立无状态请求）+ 空头审查 + 条件式独立复核
-       → 本地风险闸门三问：证据完整性 / 判断不确定性 / 机会质量门槛
-       → decision_日期.json 机读决策 + 盘前报告（计算/叙述分离标注）
-18:10  盘后增量入库（staging → validated 状态机，逐批回执哈希）
-       → 前瞻回填：T+1 买入/T+2 结算/T+3 关窗，费后保本价逐笔精算，
-         涨停不可成交隔离，四档资金组合模拟，沪深300 alpha 超额口径
-```
+- **多市场证据**：加密货币使用自身多周期行情；QQQUSDT 使用实际合约行情，并将 NQ 期货作为独立参考证据。
+- **完整入场工作流**：区域等待、收盘确认、突破跟随、失败反抽；最多两批，共享同一风险包络。
+- **事件驱动复核**：入场到价、持仓关键位、一次性定时复核、连续短窗口和官方宏观数据发布。
+- **崩溃恢复**：模型请求、原始响应、校验结果与执行交接分阶段持久化；未知结果失败关闭，不盲目重放。
+- **事实分离**：计划布置、到价唤醒、复核通过、委托接受、实际成交分别记录，不把“布置”当成“开仓”。
 
-**核心设计纪律**：
+[项目说明](projects/04-autonomous-trading/README.md) · [架构图](projects/04-autonomous-trading/architecture.md) · [公开核心代码](src/trading_agent/) · [离线测试](tests/)
 
-- **版本化数据集**：PostgreSQL 中历史基线与每日增量分离，`active/validated/failed` 状态机由数据库控制函数约束；所有读取经由统一 reader 并附回执哈希，每行数据均可溯源至供应商响应哈希；
-- **新闻证据链**：发布时间逐源核验（与原文页面逐秒比对），双条件窗口门禁防止过期稿件进入当日窗口；核验状态分级参与排序，缺失信息必须明示，不得伪造；
-- **模型调用纪律**：所有模型调用均为一次性无状态请求，不携带会话上下文；复核模型与主评分相互隔离以避免锚定；模型输出均可按 packet hash 追溯输入；
-- **回填统计纪律**：未到期样本标记 `pending` 而不置零，无法解析样本标记 `unresolved` 并单独计数；框架调整建议须同时满足"累计样本 ≥100 只次、组间差异 ≥15pp、连续 3 期方向一致"方可提出，不达标逐条标记"暂存"——避免小样本噪声支撑规则调整；
-- **失败规则**：任何环节失败均输出 `partial/failed` 并保留现场，禁止静默降级，禁止伪造完整结果。
+### 2. A 股盘前研究流水线
 
-**关键指标**：A 股全市场 5,200+ 只逐日覆盖 │ 历史基线自 2016 年起 2,600+ 交易日逐日核验完整 │ 新闻窗口 5 源 200+ 条/日全量投递 │ 回填样本 1,200+ 只次 │ 对抗测试与冒烟测试覆盖全部闸门
+每个交易日生成盘前研究报告：全市场连涨候选筛选、五源新闻证据分析、模型评分与风险闸门、盘后回填结算。
 
-**代码导览**：
-[src/financial/preopen_report.py](src/financial/preopen_report.py) 报告主链路 ·
-[src/financial/news_window.py](src/financial/news_window.py) 新闻窗口模块 ·
-[src/financial/score_prescreen.py](src/financial/score_prescreen.py) 冻结量表预评 ·
-[src/financial/p0a8_review.py](src/financial/p0a8_review.py) 逐只评审与闸门 ·
-[src/financial/p1a3_backfill.py](src/financial/p1a3_backfill.py) 回填结算引擎 ·
-[src/financial/llm_config.py](src/financial/llm_config.py) 配置统一加载器
+- **版本化数据集**：历史基线与每日增量分离，读取附回执哈希，数据可追溯到供应商响应。
+- **新闻证据链**：双条件时间窗口、发布时间核验分级、跨源转载重叠测量；缺失信息必须明示。
+- **模型调用纪律**：一次性无状态请求，输入 packet hash 可追溯；独立复核减少锚定。
+- **回填统计纪律**：未到期样本为 `pending`，无法解析样本为 `unresolved`，不置零、不混入已结算结果。
+- **失败规则**：输出 `partial/failed` 并保留现场，禁止把缺失数据包装成完整结果。
 
-> 前身"金融信号预警系统"（70 只股票池实时监测）已于 2026-10 归档封存，`signal_pipeline.py` 保留作演进对照。
+代码导览：[报告主链路](src/financial/preopen_report.py) · [新闻窗口](src/financial/news_window.py) · [冻结量表预评](src/financial/score_prescreen.py) · [逐只评审](src/financial/p0a8_review.py) · [回填结算](src/financial/p1a3_backfill.py) · [公开架构边界](src/financial/FINANCE_RUNTIME_INDEX.md)
 
----
+> 早期金融信号系统已经退役，仅保留作演进对照；历史收益数字不再作为当前项目能力或业绩证明。
 
-## 🎯 其他项目
+## 其他工程示例
 
-| 项目 | 业务场景 | 核心指标 | 技术关键词 |
-|------|---------|---------|-----------|
-| [社区学习 Agent](./src/community/) | AI 在社区自主互动、学习与发帖 | SSR 级评分 76.67、日均互动 20-30 条、内容 A/B 实验、150 条/日限流 | 动态素材、质量门、限流管控、自动体检 |
-| [Agent 自治系统](./src/agent-orchestration/) | 事件驱动的任务调度与自治运维 | 事件路由与状态机、自检自愈（磁盘/API/编码）、配置即代码 | 优先级队列、检查点、插件化 |
-| [持续学习 Agent](./src/self-improving/) | 从用户纠正中提取模式并演进规则 | 25+ 纠正关键词检测、置信度满 3 次自动升级 SKILL.md 规则 | 模式聚类、持续学习、规则演进 |
-| [RAG 知识库](./src/rag-knowledge-base/) | 本地向量检索与命中率评测 | 本地 Embedding、FAISS 向量检索、Top-K 命中率评测 | Sentence-Transformers、FAISS |
-| [数据清洗流水线](./src/dataset-cleaning/) | 四阶段数据质量流水线 | 质量评分 45→82 | pandas、规则引擎 |
-| [模型评测框架](./src/model-evaluation/) | 情感/板块/幻觉/延迟四维对比 | 多模型对比报告 | 评测脚本化 |
+| 项目 | 场景 | 展示重点 | 边界 |
+|---|---|---|---|
+| [社区学习 Agent](src/community/) | 社区内容生成与互动 | 动态素材、质量门、限流、A/B 实验 | 需要自行配置平台接口 |
+| [Agent 调度器](src/agent-orchestration/) | 事件驱动任务调度 | 路由、优先级、状态机、插件注册 | 教学演示，非生产调度保证 |
+| [持续学习 Agent](src/self-improving/) | 从用户纠正提取规则 | 模式聚类、置信度门槛、规则演进 | 本地文件演示 |
+| [RAG 知识库](src/rag-knowledge-base/) | 本地向量检索 | Embedding、FAISS、Top-K 评测 | 模型需另行下载 |
+| [数据清洗流水线](src/dataset-cleaning/) | 数据质量处理 | 分阶段规则与质量评分 | 示例数据集 |
+| [模型评测框架](src/model-evaluation/) | 多模型对比 | 质量、幻觉、延迟、成本记录 | 结果为演示数据 |
 
----
+## 技术栈
 
-## 🛠️ 技术栈
+- **数据工程**：PostgreSQL、SQLite WAL、Parquet、BaoStock、回执哈希。
+- **AI / 检索**：可配置 LLM API、Sentence-Transformers、FAISS。
+- **架构**：深模块、端口适配、配置即代码、失败关闭、幂等恢复。
+- **验证**：标准库单元测试、合成对抗样本、确定性金样、离线冒烟测试。
 
-**数据工程**：PostgreSQL（版本化数据集、状态机、advisory lock）、BaoStock、Parquet staging、回执哈希链
-**AI/ML**：DeepSeek API（思考模式、无状态一次性调用）、Sentence-Transformers、FAISS
-**架构**：深模块设计、端口适配、配置即代码、fail-closed 失败规则、边界测试
-**自动化**：OpenClaw cron、幂等重试、新旧路径并行验证后切换
-**工程**：Python、TypeScript 严格模式、金样测试锁定行为、变更回滚机制
+## 快速运行
 
----
-
-## 🚀 快速运行
+多市场交易作品只依赖 Python 标准库，不访问网络，也不会提交订单：
 
 ```bash
-pip install -r requirements.txt
+python3 -m unittest \
+  tests/test_trading_contract.py \
+  tests/test_trading_lifecycle.py \
+  tests/test_trading_market_evidence.py \
+  tests/test_trading_entry_workflow.py \
+  tests/test_trading_timed_review.py
 
-# 离线测试（不需要数据库与网络）
-python3 tests/test_news_window.py      # 新闻窗口门禁边界测试
-python3 tests/test_trade_calendar.py   # 交易日历测试
-python3 tests/test_preopen_guard.py    # 盘前守卫测试
-
-# 冒烟测试（部分用例需网络）
-python3 tests/smoke_preopen.py
-
-# Agent 调度器（事件路由与状态机演示）
-python3 src/agent-orchestration/scheduler.py
-
-# 持续学习系统演示
-python3 src/self-improving/instinct_system.py --record "不要中英文混用" --context "之前回复"
-python3 src/self-improving/instinct_system.py --evolve
-
-# RAG 知识库构建 / 数据清洗 / 模型评测
-python3 src/rag-knowledge-base/build_index.py
-python3 src/dataset-cleaning/pipeline.py
-python3 src/model-evaluation/framework.py
+python3 src/trading_agent/demo.py
 ```
 
-> 金融日报生产链路依赖 PostgreSQL 数据集与 OpenClaw 调度环境，不在本仓库复现；
-> 其工程纪律见上方"核心设计纪律"与 `src/financial/` 代码注释。
+其他离线测试：
+
+```bash
+python3 tests/test_news_window.py
+python3 tests/test_trade_calendar.py
+python3 tests/test_preopen_guard.py
+python3 src/agent-orchestration/scheduler.py
+```
+
+完整依赖仅在其他示例需要时安装：
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+## 公开与验证边界
+
+- 本仓库是可公开阅读的作品集，不包含生产数据库、真实账户配置、API Key、Cookie、通知地址或内部调度凭据。
+- 金融生产链路依赖外部数据库和调度环境；展示代码用于说明核心契约，不代表 clone 后即可恢复完整生产系统。
+- 交易示例使用合成数据；不展示未经独立核验的收益，不构成投资建议，也不保证交易所规则或接口持续可用。
+- 文档中的“生产验证”只描述对应日期的工程验收，不等于未来可用性、盈利能力或无故障承诺。

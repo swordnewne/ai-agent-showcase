@@ -24,7 +24,7 @@ from pathlib import Path
 
 import requests
 
-WORKSPACE = os.environ.get("NIKO_WORKSPACE") or "/root/.openclaw/workspace"
+WORKSPACE = os.environ.get("NIKO_WORKSPACE") or os.path.expanduser("~/.niko")
 DB_PATH = Path(WORKSPACE) / "data" / "nav_estimates.db"
 CST = timezone(timedelta(hours=8))
 

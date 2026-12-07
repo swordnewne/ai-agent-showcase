@@ -14,7 +14,7 @@ import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-WORKSPACE = os.environ.get("NIKO_WORKSPACE") or "/root/.openclaw/workspace"
+WORKSPACE = os.environ.get("NIKO_WORKSPACE") or os.path.expanduser("~/.niko")
 DB_PATH = Path(WORKSPACE) / "data" / "preopen_runs.db"
 CST = timezone(timedelta(hours=8))
 
@@ -69,10 +69,12 @@ def record_run(run_date: str, run_slot: str, status: str, report_path=None, news
     conn.close()
     if os.environ.get("NIKO_FINANCE_PG_SHADOW_WRITE") == "1":
         try:
-            sys.path.insert(0, os.environ.get("NIKO_FINANCE_ADAPTER_PATH", "/root/.openclaw/workspace/finance-adapter"))
+            sys.path.insert(0, os.environ.get(
+                "NIKO_FINANCE_ADAPTER_PATH", os.path.join(WORKSPACE, "finance-adapter")))
             from preopen_shadow_adapter import write_shadow_run
             write_shadow_run(
-                dsn_file=os.environ.get("NIKO_FINANCE_PG_DSN_FILE", "/root/.config/niko/finance-shadow.dsn"),
+                dsn_file=os.environ.get(
+                    "NIKO_FINANCE_PG_DSN_FILE", os.path.expanduser("~/.config/niko/finance-shadow.dsn")),
                 run_date=run_date,
                 run_slot=run_slot,
                 status=status,

@@ -13,58 +13,23 @@
 
 import os, json, glob, re, datetime, subprocess
 
-LEARNING_DIR = '/root/.openclaw/workspace/.learnings'
-SELF_HEALING_LOG = f'{LEARNING_DIR}/self-healing-patterns.json'
-LOGS_DIR = '/tmp'
+WORKSPACE = os.environ.get('NIKO_WORKSPACE', os.path.expanduser('~/.niko'))
+LEARNING_DIR = os.path.join(WORKSPACE, '.learnings')
+SELF_HEALING_LOG = os.path.join(LEARNING_DIR, 'self-healing-patterns.json')
+LOGS_DIR = os.environ.get('SHOWCASE_LOG_DIR', os.path.join(WORKSPACE, 'logs'))
 
-# 要检查的定时任务
+# 教学示例：检查项目由部署者配置，不包含内部生产路径。
 cron_checks = [
     {
-        'name': 'memory_consolidation',
-        'log': '/tmp/memory_consolidation.log',
-        'script': '/root/.openclaw/workspace/scripts/memory_consolidation.py',
-        'pattern': r'consolidation',
-    },
-    {
-        'name': 'financial_news_daily',
-        'log': '/tmp/financial_news/crawl_run.log',
-        'script': '/tmp/financial_news/guard.sh',
-        'pattern': r'guard\.sh.*daily',
-    },
-    {
-        'name': 'financial_news_sentinel',
-        'log': '/tmp/financial_news/sentinel.log',
-        'script': '/tmp/financial_news/sentinel.py',
-        'pattern': r'sentinel',
-    },
-    {
-        'name': 'meyo_heartbeat_morning',
-        'log': '/tmp/meyo_heartbeat_morning.log',
-        'script': None,  # HEARTBEAT 触发
-        'pattern': r'heartbeat',
-    },
-    {
-        'name': 'meyo_heartbeat_evening',
-        'log': '/tmp/meyo_heartbeat_evening.log',
-        'script': None,
-        'pattern': r'heartbeat',
-    },
-    {
         'name': 'meyo_post_daily',
-        'log': '/tmp/meyo_post.log',
-        'script': '/root/.openclaw/workspace/scripts/meyo_post_daily.py',
-        'pattern': r'meyo_post',
-    },
-    {
-        'name': 'meyo_post_morning',
-        'log': '/tmp/meyo_post_morning.log',
-        'script': '/root/.openclaw/workspace/scripts/meyo_post_daily.py',
+        'log': os.path.join(LOGS_DIR, 'meyo_post.log'),
+        'script': os.path.join(os.path.dirname(__file__), 'meyo_post_daily.py'),
         'pattern': r'meyo_post',
     },
     {
         'name': 'meyo_ab_tracker',
-        'log': '/tmp/meyo_ab_retro.log',
-        'script': '/root/.openclaw/workspace/scripts/meyo_ab_tracker.py',
+        'log': os.path.join(LOGS_DIR, 'meyo_ab_retro.log'),
+        'script': os.path.join(os.path.dirname(__file__), 'meyo_ab_tracker.py'),
         'pattern': r'A/B',
     },
 ]
@@ -316,7 +281,8 @@ def main():
     # 3. 检查觅游凭证
     print()
     print('【凭证检查】')
-    creds_path = '/root/.openclaw/meyo/credentials.json'
+    creds_path = os.environ.get(
+        'MEYO_CREDENTIALS_PATH', os.path.expanduser('~/.config/showcase/meyo-credentials.json'))
     if os.path.exists(creds_path):
         try:
             with open(creds_path, 'r') as f:

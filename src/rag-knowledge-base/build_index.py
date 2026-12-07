@@ -24,7 +24,7 @@ try:
     EMBEDDING_AVAILABLE = True
 except ImportError:
     EMBEDDING_AVAILABLE = False
-    print("[警告] sentence-transformers 未安装，使用随机向量演示。")
+    print("[警告] sentence-transformers 未安装；构建索引时将显式失败。")
     print("[安装] pip install sentence-transformers faiss-cpu")
 
 try:
@@ -152,9 +152,9 @@ class KnowledgeBase:
             # L2归一化（用于内积相似度）
             faiss.normalize_L2(embeddings)
         else:
-            # 降级：随机向量（仅演示结构）
-            embeddings = np.random.randn(len(all_chunks), self.dim).astype(np.float32)
-            faiss.normalize_L2(embeddings)
+            # 不用随机向量伪造语义相似度；缺少模型时保留现场并显式失败。
+            raise RuntimeError(
+                'sentence-transformers 未安装或模型未加载，无法构建可验证的语义索引')
         
         # 写入数据库
         cursor = self.conn.cursor()

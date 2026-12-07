@@ -29,7 +29,7 @@ except ImportError:  # 非 WSL 环境（无 psycopg）仅可跑 --self-test
     rising_streak = None
 
 CST = timezone(timedelta(hours=8))
-WORKSPACE = Path('/root/.openclaw/workspace')
+WORKSPACE = Path.home() / '.niko'
 EVIDENCE_DIR = WORKSPACE / 'reports/preopen/evidence'  # 与节点1快照、新闻归档同目录
 RULE_VERSION = 'score_rules-v1.0'
 BAR_WINDOW = 65  # 截至信号日最近 65 个交易日

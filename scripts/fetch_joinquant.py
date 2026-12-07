@@ -138,7 +138,7 @@ def login_joinquant(username: str, password: str, fetch_logs: bool = False) -> d
             print("登录成功！")
             
             # 3. 访问模拟交易页面
-            backtest_id = os.environ.get("JQ_BACKTEST_ID", "d8d7a951ece4a7bd995bf9ee62db0273")
+            backtest_id = os.environ.get("JQ_BACKTEST_ID", "")
             if not backtest_id:
                 print("错误：缺少 JQ_BACKTEST_ID")
                 return None

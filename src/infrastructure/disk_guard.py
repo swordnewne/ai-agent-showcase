@@ -20,8 +20,8 @@ import json
 import shutil
 from datetime import datetime, timedelta
 
-WORKSPACE = '/root/.openclaw/workspace'
-SESSIONS_DIR = '/root/.openclaw/agents/main/sessions'
+WORKSPACE = os.environ.get('NIKO_WORKSPACE', os.path.expanduser('~/.niko'))
+SESSIONS_DIR = os.environ.get('NIKO_SESSIONS_DIR', os.path.join(WORKSPACE, 'sessions'))
 RAWDATADIR = f'{WORKSPACE}/skills/analysis/ai-intelligence-radar/raw_data'
 REPORTS_DIR = f'{WORKSPACE}/skills/analysis/ai-intelligence-radar/reports'
 ALERT_FILE = f'{WORKSPACE}/.alerts/disk_alert.json'

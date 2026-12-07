@@ -21,7 +21,9 @@ import random
 from datetime import datetime, timezone, timedelta
 from typing import List, Dict
 
-sys.path.insert(0, '/root/.openclaw/workspace/skills/automation/scrapling-adapter')
+adapter_path = os.environ.get('SCRAPLING_ADAPTER_PATH')
+if adapter_path:
+    sys.path.insert(0, adapter_path)
 from scrapling.fetchers import Fetcher
 
 # 发布时间门禁（P0.5 陷阱 4）：旧稿重采不得触发 urgent/high 推送

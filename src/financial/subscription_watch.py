@@ -28,7 +28,7 @@ from pathlib import Path
 
 import requests
 
-WORKSPACE = os.environ.get("NIKO_WORKSPACE") or "/root/.openclaw/workspace"
+WORKSPACE = os.environ.get("NIKO_WORKSPACE") or os.path.expanduser("~/.niko")
 STATE_FILE = Path(WORKSPACE) / "data" / "subscription_watch_state.json"
 CST = timezone(timedelta(hours=8))
 

@@ -26,7 +26,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-WORKSPACE = os.environ.get("NIKO_WORKSPACE") or "/root/.openclaw/workspace"
+WORKSPACE = os.environ.get("NIKO_WORKSPACE") or os.path.expanduser("~/.niko")
 DB_PATH = Path(WORKSPACE) / "data" / "fund_161130_history.db"
 
 

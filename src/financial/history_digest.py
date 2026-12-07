@@ -123,7 +123,7 @@ def main():
     ap.add_argument('--codes', required=True, help='逗号分隔 security_id')
     ap.add_argument('--focus', default='', help='逗号分隔的重点候选')
     ap.add_argument('--out-root',
-                    default='/root/.openclaw/workspace/finance_p0a1_artifacts/p1a2-digest')
+                    default=str(Path.home() / '.niko' / 'finance_p0a1_artifacts' / 'p1a2-digest'))
     args = ap.parse_args()
     focus_set = {c.strip() for c in args.focus.split(',') if c.strip()}
     dsn = rising_streak.DSN.read_text().strip()

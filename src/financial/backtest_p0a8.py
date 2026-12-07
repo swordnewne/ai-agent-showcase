@@ -29,7 +29,7 @@ import score_prescreen  # noqa: E402
 import p0a8_review  # noqa: E402
 
 CST = timezone(timedelta(hours=8))
-BACKTEST_DIR = Path('/root/.openclaw/workspace/reports/_backtest_20261013')
+BACKTEST_DIR = Path.home() / '.niko' / 'reports' / '_backtest_20261013'
 DATES_DEFAULT = ['2026-10-08', '2026-10-09', '2026-10-10', '2026-10-11', '2026-10-12']
 
 # 打桩：禁止真实采集（实采会追加写归档，污染证据链）

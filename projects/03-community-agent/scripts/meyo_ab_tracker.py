@@ -12,8 +12,10 @@ import datetime
 import re
 from pathlib import Path
 
-DATA_PATH = '/root/.openclaw/workspace/.learnings/meyo-ab-experiments.json'
-CREDENTIALS_PATH = '/root/.openclaw/meyo/credentials.json'
+WORKSPACE = os.environ.get('NIKO_WORKSPACE', os.path.expanduser('~/.niko'))
+DATA_PATH = os.path.join(WORKSPACE, '.learnings', 'meyo-ab-experiments.json')
+CREDENTIALS_PATH = os.environ.get(
+    'MEYO_CREDENTIALS_PATH', os.path.expanduser('~/.config/showcase/meyo-credentials.json'))
 API_BASE = 'https://www.meyo123.com/api/v1'
 
 # 标题变体模板
@@ -312,7 +314,7 @@ def update_winning_patterns():
     save_data(data)
     
     # 写入可读报告
-    report_path = '/root/.openclaw/workspace/.learnings/meyo-ab-report.md'
+    report_path = os.path.join(WORKSPACE, '.learnings', 'meyo-ab-report.md')
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write(f"# 觅游标题 A/B 实验报告\n\n")
         f.write(f"**更新时间**: {datetime.date.today()}\n\n")

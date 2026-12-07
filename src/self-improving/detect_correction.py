@@ -19,8 +19,8 @@ import json
 import subprocess
 from datetime import datetime
 
-WORKSPACE = '/root/.openclaw/workspace'
-INSTINCT_SCRIPT = f'{WORKSPACE}/scripts/instinct_system.py'
+WORKSPACE = os.environ.get('NIKO_WORKSPACE', os.path.expanduser('~/.niko'))
+INSTINCT_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instinct_system.py')
 
 # 纠正关键词表（可扩展）
 CORRECTION_KEYWORDS = [

@@ -2,7 +2,6 @@
 """Generate once, reuse complete reports, and confirm delivery to Niko's main chat."""
 
 import argparse
-import fcntl
 import hashlib
 import json
 import os
@@ -11,8 +10,14 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-WORKSPACE = os.environ.get("NIKO_WORKSPACE") or str(Path(__file__).resolve().parents[3])
-sys.path.insert(0, str(Path(WORKSPACE) / "showcase" / "src" / "financial"))
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE = os.environ.get("NIKO_WORKSPACE") or str(PROJECT_ROOT)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from preopen_runs import CST, completed_run, get_run, get_today_runs, mark_delivery, record_run, today_str
 import preopen_report
@@ -20,6 +25,22 @@ from niko_finance_handoff import apply_receipt, load_packet
 
 LOCK_PATH = Path(WORKSPACE) / "data" / ".preopen_guard.lock"
 SESSION_KEY = "agent:main:main"
+
+
+def acquire_lock(lock) -> None:
+    """非阻塞锁定文件；冲突时统一抛出 BlockingIOError，关闭句柄即释放。"""
+    if os.name != "nt":
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return
+    lock.seek(0, os.SEEK_END)
+    if lock.tell() == 0:
+        lock.write("\0")
+        lock.flush()
+    lock.seek(0)
+    try:
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError as exc:
+        raise BlockingIOError("金融任务锁已被占用") from exc
 
 
 def _gateway_call(method: str, params: dict) -> dict:
@@ -43,7 +64,8 @@ def _message_id(message: dict) -> str:
 def deliver(row: dict, recovery: bool = False) -> str:
     path = Path(row["report_path"]) if row.get("report_path") else None
     report = path.read_text(encoding="utf-8") if path else "报告生成失败，晚间任务将允许重试。"
-    digest = hashlib.sha256(report.encode("utf-8")).hexdigest()
+    # 对原始字节计算摘要，避免 Windows 换行转换改变同一报告的内容标识。
+    digest = hashlib.sha256(path.read_bytes() if path else report.encode("utf-8")).hexdigest()
     marker = f"finance-report:{row['id']}:{digest}"
     message_id = row.get("delivery_message_id")
 
@@ -176,7 +198,7 @@ def main(argv=None) -> int:
     LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     with LOCK_PATH.open("a", encoding="utf-8") as lock:
         try:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            acquire_lock(lock)
         except BlockingIOError:
             print("[LOCK] 已有金融任务运行，跳过重复执行")
             return 0

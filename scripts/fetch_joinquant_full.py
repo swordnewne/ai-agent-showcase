@@ -265,7 +265,7 @@ def save_to_db(trades, positions):
 
 
 def main():
-    backtest_id = os.environ.get("JQ_BACKTEST_ID", "d8d7a951ece4a7bd995bf9ee62db0273")
+    backtest_id = os.environ.get("JQ_BACKTEST_ID", "")
     
     print(f"=== 聚宽数据抓取 ===")
     print(f"Backtest ID: {backtest_id}\n")

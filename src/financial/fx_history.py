@@ -22,7 +22,7 @@ import sqlite3
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-WORKSPACE = os.environ.get("NIKO_WORKSPACE") or "/root/.openclaw/workspace"
+WORKSPACE = os.environ.get("NIKO_WORKSPACE") or os.path.expanduser("~/.niko")
 DB_PATH = Path(WORKSPACE) / "data" / "fx_history.db"
 CST = timezone(timedelta(hours=8))
 

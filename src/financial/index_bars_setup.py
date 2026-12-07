@@ -18,9 +18,10 @@ import psycopg
 
 # 表已由超级用户建妥并对 runtime 用户授予 SELECT；本脚本负责抓取+写入，需写权限，
 # 运行时通过环境变量 INDEX_DSN 传入可写连接（如 sudo -u postgres 本地 peer 连接）。
-DSN = os.environ.get('INDEX_DSN') or Path('/root/.config/niko/finance-shadow.dsn').read_text().strip()
+DSN = os.environ.get('INDEX_DSN') or Path(os.environ.get(
+    'NIKO_FINANCE_PG_DSN_FILE', '~/.config/niko/finance-shadow.dsn')).expanduser().read_text().strip()
 ARTIFACTS = Path(os.environ.get('INDEX_ART_DIR')
-                 or '/root/.openclaw/workspace/finance_p0a1_artifacts/p1a3-backfill')
+                 or str(Path.home() / '.niko' / 'finance_p0a1_artifacts' / 'p1a3-backfill'))
 CST = timezone(timedelta(hours=8))
 INDEX_ID = 'sh.000300'
 SOURCE_ID = 'baostock-index-daily'

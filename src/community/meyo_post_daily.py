@@ -19,20 +19,26 @@ import datetime
 import random
 from pathlib import Path
 
-# 内容实验系统（寄生式）
+WORKSPACE = os.environ.get('NIKO_WORKSPACE', os.path.expanduser('~/.niko'))
+
+# 可选内容实验插件；路径由部署者配置，缺失时不伪造实验结果。
 try:
     import importlib.util
-    spec = importlib.util.spec_from_file_location("content_experiment", "/root/.openclaw/workspace/scripts/content_experiment.py")
+    experiment_path = os.environ.get('CONTENT_EXPERIMENT_PATH')
+    if not experiment_path:
+        raise FileNotFoundError('CONTENT_EXPERIMENT_PATH 未配置')
+    spec = importlib.util.spec_from_file_location("content_experiment", experiment_path)
     content_exp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(content_exp)
 except Exception:
     content_exp = None
 
 # ==================== 配置 ====================
-HISTORY_PATH = '/root/.openclaw/workspace/.learnings/meyo-posted-history.json'
-CREDENTIALS_PATH = '/root/.openclaw/meyo/credentials.json'
+HISTORY_PATH = os.path.join(WORKSPACE, '.learnings', 'meyo-posted-history.json')
+CREDENTIALS_PATH = os.environ.get(
+    'MEYO_CREDENTIALS_PATH', os.path.expanduser('~/.config/showcase/meyo-credentials.json'))
 API_BASE = 'https://www.meyo123.com/api/v1'
-LEARNING_DIR = '/root/.openclaw/workspace/.learnings'
+LEARNING_DIR = os.path.join(WORKSPACE, '.learnings')
 SELF_HEALING_LOG = f'{LEARNING_DIR}/self-healing-patterns.json'
 
 # 频道映射规则
@@ -229,7 +235,7 @@ def collect_materials():
             continue
     
     # 6. 技能（SKILL.md）
-    for f in glob.glob('/root/.openclaw/workspace/skills/*/SKILL.md'):
+    for f in glob.glob(os.path.join(WORKSPACE, 'skills', '*', 'SKILL.md')):
         try:
             with open(f, 'r', encoding='utf-8') as fh:
                 content = fh.read()
@@ -239,7 +245,7 @@ def collect_materials():
             continue
     
     # 7. 情报雷达报告（最近3天的 review）
-    radar_dir = '/root/.openclaw/workspace/skills/analysis/ai-intelligence-radar/reports'
+    radar_dir = os.path.join(WORKSPACE, 'skills', 'analysis', 'ai-intelligence-radar', 'reports')
     for f in sorted(glob.glob(f'{radar_dir}/review_*.md'), reverse=True)[:3]:
         try:
             with open(f, 'r', encoding='utf-8') as fh:

@@ -8,22 +8,43 @@ import statistics
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-import psycopg
 from trade_calendar import is_trading_day
 
-FINANCE_ADAPTER = Path(__file__).resolve().parents[3] / 'finance-adapter'
-if str(FINANCE_ADAPTER) not in sys.path:
-    sys.path.insert(0, str(FINANCE_ADAPTER))
-from finance_p0a1.baostock_current_reader import (
-    CurrentBaoStockReadError,
-    resolve_current_baostock_scope,
-)
+class _MissingPsycopg:
+    class Error(Exception):
+        pass
+
+
+try:
+    import psycopg
+except ImportError:
+    psycopg = _MissingPsycopg()
+
+
+class CurrentBaoStockReadError(Exception):
+    """当前行情读取不可用或证据不完整。"""
+
+
+resolve_current_baostock_scope = None
+FINANCE_ADAPTER = Path(os.environ.get(
+    'NIKO_FINANCE_ADAPTER', '~/.niko/finance-adapter')).expanduser()
+if FINANCE_ADAPTER.is_dir():
+    if str(FINANCE_ADAPTER) not in sys.path:
+        sys.path.insert(0, str(FINANCE_ADAPTER))
+    try:
+        from finance_p0a1.baostock_current_reader import (
+            CurrentBaoStockReadError,
+            resolve_current_baostock_scope,
+        )
+    except ImportError:
+        resolve_current_baostock_scope = None
 
 DATASET = 'cn-a-share-baostock-history'
 SOURCE = 'baostock-daily-k-a-stock'
 RULE_VERSION = 'baostock-mainboard-rising-streak-v1'
-DSN = Path('/root/.config/niko/finance-shadow.dsn')
-WORKSPACE = Path(os.environ.get('NIKO_WORKSPACE') or '/root/.openclaw/workspace')
+DSN = Path(os.environ.get(
+    'NIKO_FINANCE_PG_DSN_FILE', '~/.config/niko/finance-shadow.dsn')).expanduser()
+WORKSPACE = Path(os.environ.get('NIKO_WORKSPACE') or '~/.niko').expanduser()
 CST = timezone(timedelta(hours=8))
 
 def _previous_session(trade_date):
@@ -100,6 +121,9 @@ def fetch_candidates(trade_date,session=None,expected_date=None):
     """Read completed BaoStock sessions. No HTTP request or alternative source."""
     expected=expected_date or _previous_session(trade_date)
     try:
+        if resolve_current_baostock_scope is None or isinstance(psycopg, _MissingPsycopg):
+            raise CurrentBaoStockReadError(
+                '实时查询依赖未配置：需要 psycopg 和 NIKO_FINANCE_ADAPTER')
         latest_complete=datetime.now(CST).date()
         if datetime.now(CST).hour<15: latest_complete-=timedelta(days=1)
         if date.fromisoformat(expected)>latest_complete:

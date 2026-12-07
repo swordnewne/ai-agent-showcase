@@ -1,8 +1,12 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+FINANCIAL_PATH = Path(__file__).resolve().parents[1] / "src" / "financial"
+sys.path.insert(0, str(FINANCIAL_PATH))
 
 import trade_calendar as calendar
 

@@ -189,7 +189,7 @@ def fetch_with_cookies(backtest_id, fetch_logs=False):
 
 
 def main():
-    backtest_id = os.environ.get("JQ_BACKTEST_ID", "d8d7a951ece4a7bd995bf9ee62db0273")
+    backtest_id = os.environ.get("JQ_BACKTEST_ID", "")
     
     data = fetch_with_cookies(backtest_id, fetch_logs=True)
     if not data:

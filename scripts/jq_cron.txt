@@ -1,6 +1,8 @@
-# 聚宽模拟盘 每日自动同步
-# 1. 15:15 抓取聚宽持仓和交易日志（工作日）- 延后10分钟避开API高峰
-15 15 * * 1-5 cd /root/.openclaw/workspace/showcase/scripts && JQ_BACKTEST_ID="d8d7a951ece4a7bd995bf9ee62db0273" python3 fetch_joinquant_full.py >> /tmp/jq_sync.log 2>&1
+# 历史归档示例：不是当前生产调度配置。
+# 部署时在私有环境中设置 SHOWCASE_ROOT 与 JQ_BACKTEST_ID；不要写入仓库。
 
-# 2. 15:20 获取实时价格并计算市值（工作日）
-20 15 * * 1-5 cd /root/.openclaw/workspace/showcase/scripts && python3 update_portfolio_value_akshare.py >> /tmp/jq_value.log 2>&1
+SHOWCASE_ROOT=/path/to/ai-agent-showcase
+JQ_BACKTEST_ID=
+
+15 15 * * 1-5 cd "$SHOWCASE_ROOT" && test -n "$JQ_BACKTEST_ID" && python3 scripts/fetch_joinquant_full.py
+20 15 * * 1-5 cd "$SHOWCASE_ROOT" && python3 scripts/update_portfolio_value_akshare.py

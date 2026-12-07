@@ -148,7 +148,7 @@ def parse_trades_from_logs(log_text):
 
 
 def main():
-    backtest_id = os.environ.get("JQ_BACKTEST_ID", "d8d7a951ece4a7bd995bf9ee62db0273")
+    backtest_id = os.environ.get("JQ_BACKTEST_ID", "")
     
     print(f"正在获取日志: {backtest_id}")
     log_text = fetch_logs(backtest_id)

@@ -42,12 +42,12 @@ import rising_streak  # noqa: E402  复用 DATASET/SOURCE/DSN 与 finance-adapte
 from trade_calendar import is_trading_day  # noqa: E402
 
 CST = timezone(timedelta(hours=8))
-WORKSPACE = Path('/root/.openclaw/workspace')
+WORKSPACE = Path.home() / '.niko'
 REPORTS_PREOPEN = WORKSPACE / 'reports/preopen'
 REPORTS_LEGACY = WORKSPACE / 'reports/_legacy_20261013/preopen'
 REPORTS_POSTMARKET = WORKSPACE / 'reports/postmarket'
 ARTIFACTS = WORKSPACE / 'finance_p0a1_artifacts/p1a3-backfill'
-MIRROR_ROOT = Path('/mnt/c/Users/smk/Desktop/niko每日金融')
+MIRROR_ROOT = WORKSPACE / 'reports' / 'mirror'
 HORIZONS = (1, 2, 3)  # 相对信号日：T+1=买入日B，T+2=标准结算B+1，T+3=关窗B+2
 INDEX_ID = 'sh.000300'
 INDEX_SOURCE = 'baostock-index-daily'

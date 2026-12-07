@@ -1,49 +1,39 @@
-# 金融任务运行架构索引
+# A 股盘前研究：公开架构边界
 
-> 验证时间：2026-10-09（Asia/Shanghai）。此索引服务 Niko 定位真实入口；代码和实时 cron 配置是事实来源。
+> 本文是公开代码导览，不是生产运行手册。内部主机路径、数据库凭据、实时任务配置和交付地址不属于公开展示范围。
 
-## 交易日历
+## 公开调用链
 
-`data/trade_calendar.json` 保存 2026 年逐日 `calendar_date` / `is_trading_day` 状态、日历版本、上交所来源 URL、抓取时间和响应哈希。`trade_calendar.is_trading_day()` 是报告、BaoStock 同步和连涨计算共用的读取接口；JSON 未覆盖年份或年度记录不完整时显式报错，不推测交易状态。上交所尚未发布的下一年度安排由维护者发布后手动执行 `python3 showcase/src/financial/trade_calendar.py --refresh --year YYYY` 更新。报告运行不自动联网刷新日历。
+`preopen_guard` 负责运行守卫与交付确认，`preopen_report` 组织报告链路：
 
-## 实际调度
+1. 读取交易日历，缺失或年份不完整时显式失败；
+2. 获取并核验新闻快照，保留来源、发布时间与覆盖缺口；
+3. 从历史数据集筛选候选，执行完整性检查；
+4. 生成带哈希的模型输入快照，保存原始响应与校验结果；
+5. 执行冻结量表预评、逐只评审、空头审查与本地风险闸门；
+6. 输出机读决策和 Markdown 报告，计算结果与模型叙述分开标注；
+7. 盘后通过 staging → validated 状态机入库，并按 T+1 / T+2 / T+3 规则回填。
 
-| 任务 | 时间 | 类型 | 入口 | 作用 |
-|---|---:|---|---|---|
-| BaoStock行情-盘后增量 | 工作日 18:10 | OpenClaw cron command，isolated | `/mnt/c/Users/smk/Documents/ChatGPT/股票/finance_p0a1/baostock_daily_sync_job.py` | 读取数据库最新交易日，补齐 BaoStock staging，写入 `finance.daily_bars` 与证券元数据 |
-| 金融报告-早间 | 工作日 08:15 | OpenClaw cron command，isolated | `showcase/src/financial/preopen_guard.py --slot 08:15` | 运行报告、投递主对话 |
-| 金融报告-晚间重试 | 工作日 22:00 | OpenClaw cron command，isolated | `showcase/src/financial/preopen_guard.py --slot 22:00` | 重试报告生成或投递 |
+## 代码入口
 
-## 报告调用链
+| 模块 | 职责 |
+|---|---|
+| `trade_calendar.py` | 交易日历读取与显式刷新 |
+| `news_window.py` | 新闻时间窗口与发布时间去重门禁 |
+| `preopen_report.py` | 报告主链路与证据快照 |
+| `rising_streak.py` | PIT 候选筛选与历史完整性检查 |
+| `score_prescreen.py` | 冻结量表纯脚本预评 |
+| `p0a8_review.py` | 独立模型评审与风险闸门 |
+| `p1a3_backfill.py` | 前瞻回填、费用和基准超额统计 |
+| `llm_config.py` | 环境变量优先的模型配置加载 |
 
-`preopen_guard.execute` → `preopen_report.run` → `fetch_news_24h`（读取四来源快照，缺失时保留受限新浪回退） → `call_deepseek`（新闻/盘前数据分析） → `rising_streak.fetch_candidates`（只读 BaoStock PostgreSQL 历史库） → Markdown 报告 → `preopen_guard.deliver`（`chat.inject` 后读回确认）。
+## 职责边界
 
-当前 cron payload 是 `command`，不是 `agentTurn`；因此调度脚本、DeepSeek 分析和固定行情公式实际执行评分，不能表述为 Niko 本体在 cron 回合中自主推理评分。报告写入主对话只是投递动作。
+- 脚本准备、模型评分、风险闸门和消息投递是不同事实，不混写为一次“Agent 已完成”。
+- 模型回执必须引用相同输入哈希，候选范围与字段类型由本地程序校验。
+- 新闻标题、已核实正文、官方实际值和模型推断具有不同证据等级。
+- 生产数据库与调度器不随公开仓分发；公开测试使用临时文件、合成数据或 Mock。
 
-## BaoStock 入库调用链
+## 验证口径
 
-`baostock_daily_sync_job.main` → `baostock_daily_update.run` → `baostock_staging_sync.run_staging_sync`（日线 staging） + `baostock_metadata_sync.run_metadata_sync`（证券快照） → 校验响应哈希与 manifest → PostgreSQL `finance.daily_bars` / `finance.securities`。
-
-## 查询入口
-
-Niko 主图谱：`/root/.openclaw/workspace/graphify-out/graph.json`。
-
-施工代码（Windows）：`/mnt/c/Users/smk/Documents/ChatGPT/股票/finance_p0a1/` 和 `/mnt/c/Users/smk/Documents/ChatGPT/股票/baostock-materials/`。这些外部源通过绝对来源路径进入主图谱，不复制成第二套实现。
-
-## 事实边界
-
-同花顺/BaoStock 双线对比和连板筛选尚未实施；Niko `agentTurn` 评分链已接入，但需要模型连接可用才能完成最终回执。
-
-## 当前生效的评分链（2026-10-09）
-
-旧表格中的报告任务类型已被下面配置覆盖：
-
-- 08:05：金融报告-早间准备，command，执行 `preopen_guard.py --slot 08:15 --prepare-for-niko --force`。
-- 08:15：金融报告-早间，agentTurn，agent `main`；只读取 decision_packets，由 Niko 最终评分并执行 `--apply-niko`。
-- 21:50：金融报告-晚间准备，command，执行 `preopen_guard.py --slot 22:00 --prepare-for-niko --force`。
-- 22:00：金融报告-晚间重试，agentTurn，agent `main`；只读取 decision_packets，由 Niko 最终评分并执行 `--apply-niko`。
-- 18:10 BaoStock 行情同步仍保持原 command，不受本次职责切换影响。
-
-准备阶段写入带 packet_hash 的评分交接包；Niko 回执必须引用相同 hash、只包含已有候选、分数在 0 到 100 且包含理由。回执通过后才追加最终评分和投递主对话。
-
-实时验收：2026-10-09 22:00 准备链和 Niko 评分均成功，104 条新闻、DeepSeek 分析完成、BaoStock 初选 472 只；使用精简评分输入复用完整 packet，Niko 回执通过完整 packet hash、候选和分数校验，报告追加最终评分并完成主会话读回。packet 为 /root/.openclaw/workspace/reports/preopen/decision_packets/finance_2026-10-09_2200.json，回执为 /root/.openclaw/workspace/reports/preopen/decision_receipts/finance_2026-10-09_2200.json。早晚评分 cron 已显式绑定 deepseek/deepseek-flash，备用 deepseek/deepseek-v4-pro；router-one 超时仅保留在历史运行记录中。
+公开仓中的离线测试只证明当前代码在测试 fixture 下的行为。历史运行数量、收益或覆盖率若不能随附可公开复核的原始证据，不作为当前能力承诺。

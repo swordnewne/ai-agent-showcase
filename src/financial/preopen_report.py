@@ -25,11 +25,13 @@ import shutil
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-# 添加路径
-# 注意: parents[3] = workspace 根目录（financial -> src -> showcase -> workspace）
-WORKSPACE = os.environ.get("NIKO_WORKSPACE") or str(Path(__file__).resolve().parents[3])
-sys.path.insert(0, os.path.join(WORKSPACE, "showcase", "src", "financial"))
-sys.path.insert(0, os.path.join(WORKSPACE, "skills", "automation", "scrapling-adapter"))
+# 默认可从公开仓库直接导入；可选适配器通过环境变量注入。
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE = os.environ.get("NIKO_WORKSPACE") or str(PROJECT_ROOT)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+SCRAPLING_ADAPTER = os.environ.get("NIKO_SCRAPLING_ADAPTER", "").strip()
+if SCRAPLING_ADAPTER:
+    sys.path.insert(0, SCRAPLING_ADAPTER)
 
 from market_data import fetch_all_market_data
 from nav_fetcher import fetch_nav, fetch_fund_price
@@ -96,7 +98,7 @@ def _load_deepseek_config():
     签名与返回值保持 tuple 不变，调用方零改动。"""
     cfg = _load_llm_config(env_paths=(
         Path(WORKSPACE) / "showcase" / ".env",
-        Path("/root/.openclaw/workspace/showcase/.env"),
+        Path(os.environ.get("NIKO_ENV_FILE", str(Path.home() / ".niko" / ".env"))),
     ))
     return cfg.api_key, cfg.base_url, cfg.model, cfg.backup_key, cfg.reasoning_effort
 
@@ -106,8 +108,9 @@ REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 POSTMARKET_REPORTS_DIR = Path(WORKSPACE) / "reports" / "postmarket"
 POSTMARKET_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
-# 桌面镜像：报告生成后复制到 Windows 桌面 niko每日金融/<preopen|postmarket>/（v1.14 定规）
-DESKTOP_MIRROR_BASE = Path("/mnt/c/Users/smk/Desktop/niko每日金融")
+# 可选镜像目录由部署者配置；默认不写入他人机器或桌面绝对路径。
+DESKTOP_MIRROR_BASE = Path(os.environ.get(
+    "NIKO_REPORT_MIRROR_DIR", str(Path(WORKSPACE) / "reports" / "mirror")))
 
 
 def _mirror_report_to_desktop(report_path: Path, session: dict) -> None:

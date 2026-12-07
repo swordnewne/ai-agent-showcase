@@ -14,7 +14,7 @@ from pathlib import Path
 
 import requests
 
-WORKSPACE = os.environ.get("NIKO_WORKSPACE") or "/root/.openclaw/workspace"
+WORKSPACE = os.environ.get("NIKO_WORKSPACE") or os.path.expanduser("~/.niko")
 CACHE_PATH = Path(WORKSPACE) / "data" / "trade_calendar.json"
 CST = timezone(timedelta(hours=8))
 SSE_URL = "https://www.sse.com.cn/disclosure/dealinstruc/closed"

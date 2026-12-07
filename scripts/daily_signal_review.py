@@ -2,7 +2,7 @@
 # ============================================================
 # DEPRECATED 2026-10-12（轨道 2 封存）：信号系统已停运归档。
 # 禁止复活、禁止复用（荐股类 prompt 不合规）。
-# 归档副本：/root/.openclaw/workspace/archive/signal_pipeline_20261012/
+# 归档副本：~/.niko/archive/signal_pipeline_20261012/
 # P0 全部验收且无引用后方可删除。
 # ============================================================
 """
@@ -34,7 +34,7 @@ def _find_workspace() -> str:
         if os.path.exists(os.path.join(path, 'AGENTS.md')) or os.path.exists(os.path.join(path, 'SOUL.md')):
             return path
         path = os.path.dirname(path)
-    return '/root/.openclaw/workspace'
+    return os.path.expanduser('~/.niko')
 
 DB_PATH = os.path.join(_find_workspace(), "showcase", "data", "finance.db")
 

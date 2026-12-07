@@ -269,7 +269,7 @@ def main():
     if not username:
         return 1
     
-    backtest_id = os.environ.get("JQ_BACKTEST_ID", "d8d7a951ece4a7bd995bf9ee62db0273")
+    backtest_id = os.environ.get("JQ_BACKTEST_ID", "")
     data = login_and_fetch(username, password, backtest_id, fetch_logs=args.fetch_logs)
     if not data:
         return 1

@@ -9,7 +9,7 @@
 
 用法：
   python3 p1a1_streak_compare.py --asof 2026-10-12 --report-date 2026-10-13 \
-      --external-dir '/mnt/c/Users/smk/Desktop/kimi-a股分析/_work/2026-10-12'
+      --external-dir './external-board-snapshot'
 """
 import argparse
 import csv
@@ -206,7 +206,7 @@ def main():
     ap.add_argument('--report-date', required=True, help='盘前报告日，如 2026-10-13')
     ap.add_argument('--external-dir', required=True)
     ap.add_argument('--out-root',
-                    default='/root/.openclaw/workspace/finance_p0a1_artifacts/p1a1-compare')
+                    default=str(Path.home() / '.niko' / 'finance_p0a1_artifacts' / 'p1a1-compare'))
     args = ap.parse_args()
 
     external_dir = Path(args.external_dir)

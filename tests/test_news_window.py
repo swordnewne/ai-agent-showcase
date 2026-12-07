@@ -7,8 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
-WORKSPACE = Path(__file__).resolve().parents[2] if Path(__file__).resolve().parents[1].name == "showcase" else Path(__file__).resolve().parents[1]
-FINANCIAL_PATH = WORKSPACE / "showcase" / "src" / "financial"
+FINANCIAL_PATH = Path(__file__).resolve().parents[1] / "src" / "financial"
 import sys
 sys.path.insert(0, str(FINANCIAL_PATH))
 import preopen_report

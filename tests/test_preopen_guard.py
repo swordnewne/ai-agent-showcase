@@ -1,11 +1,14 @@
 import argparse
-import fcntl
 import hashlib
+import sys
 import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
+
+FINANCIAL_PATH = Path(__file__).resolve().parents[1] / "src" / "financial"
+sys.path.insert(0, str(FINANCIAL_PATH))
 
 import preopen_guard as guard
 import preopen_runs as runs
@@ -152,7 +155,7 @@ class GuardTests(unittest.TestCase):
 
     def test_concurrent_entrypoint_does_not_generate(self):
         with guard.LOCK_PATH.open('a') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            guard.acquire_lock(lock)
             with patch.object(guard, 'execute') as execute:
                 self.assertEqual(guard.main(['--slot', '08:15']), 0)
                 execute.assert_not_called()

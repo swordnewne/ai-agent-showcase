@@ -23,7 +23,7 @@ import hashlib
 from datetime import datetime
 from collections import defaultdict
 
-WORKSPACE = '/root/.openclaw/workspace'
+WORKSPACE = os.environ.get('NIKO_WORKSPACE', os.path.expanduser('~/.niko'))
 INSTINCT_DIR = f'{WORKSPACE}/self-improving/instincts'
 RAW_DIR = f'{INSTINCT_DIR}/raw'
 EVOLVED_DIR = f'{INSTINCT_DIR}/evolved'

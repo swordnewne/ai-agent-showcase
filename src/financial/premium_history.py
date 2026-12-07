@@ -10,7 +10,7 @@ import statistics
 from datetime import datetime, timedelta
 from pathlib import Path
 
-DB_DIR = Path(os.environ.get("NIKO_WORKSPACE", "/root/.openclaw/workspace")) / "data"
+DB_DIR = Path(os.environ.get("NIKO_WORKSPACE", "~/.niko")).expanduser() / "data"
 DB_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DB_DIR / "fund_161130_history.db"
 
