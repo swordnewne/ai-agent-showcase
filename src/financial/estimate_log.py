@@ -22,7 +22,10 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
 
 WORKSPACE = os.environ.get("NIKO_WORKSPACE") or os.path.expanduser("~/.niko")
 DB_PATH = Path(WORKSPACE) / "data" / "nav_estimates.db"
@@ -118,6 +121,8 @@ def fetch_official_navs(page_size: int = 60, max_pages: int = 6) -> dict:
     Returns:
         {"2026-09-17": 4.4266, ...}
     """
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     out = {}
     for page in range(1, max_pages + 1):
         try:

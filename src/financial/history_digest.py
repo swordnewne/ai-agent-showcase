@@ -18,7 +18,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import psycopg  # noqa: E402
+try:
+    import psycopg  # noqa: E402
+except ImportError:
+    psycopg = None
 import rising_streak  # noqa: E402  复用 DATASET/SOURCE/DSN 与 finance-adapter 路径注入
 from trade_calendar import is_trading_day  # noqa: E402
 
@@ -128,6 +131,8 @@ def main():
     focus_set = {c.strip() for c in args.focus.split(',') if c.strip()}
     dsn = rising_streak.DSN.read_text().strip()
     from finance_p0a1.baostock_current_reader import resolve_current_baostock_scope
+    if psycopg is None:
+        raise RuntimeError("database features require optional package psycopg")
     with psycopg.connect(dsn, connect_timeout=5) as conn:
         scope = resolve_current_baostock_scope(conn, dataset_id=rising_streak.DATASET)
         digests = {}

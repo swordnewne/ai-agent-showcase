@@ -26,7 +26,10 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
 
 WORKSPACE = os.environ.get("NIKO_WORKSPACE") or os.path.expanduser("~/.niko")
 STATE_FILE = Path(WORKSPACE) / "data" / "subscription_watch_state.json"
@@ -50,6 +53,8 @@ def fetch_policy_announcements(max_pages: int = 3) -> list:
     Returns:
         [{"id":..., "date":"2026-03-19", "title":"...", "kind":"suspend"|"resume"|"limit_adjust"}, ...]
     """
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     seen = {}
     for typ in ("1", "2", "3", "4", "5", "6"):
         for page in range(1, max_pages + 1):

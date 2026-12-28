@@ -5,7 +5,10 @@
 编码：GBK
 """
 
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
 import re
 from datetime import datetime
 
@@ -15,6 +18,8 @@ FUND_URL = f"https://fund.eastmoney.com/{FUND_CODE}.html"
 
 def fetch_nav():
     """抓取 161130 最新净值和估算净值"""
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
         "Referer": "https://fund.eastmoney.com/"
@@ -81,6 +86,8 @@ def fetch_fund_price(fund_code: str = FUND_CODE) -> dict:
         {"latest": 最新价, "prev_close": 昨收, "date": 行情日期, "source": "sina"}
         失败时返回 {"error": ...}
     """
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     symbol = f"sz{fund_code}"
     url = f"https://hq.sinajs.cn/list={symbol}"
 

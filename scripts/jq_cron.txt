@@ -1,8 +1,0 @@
-# 历史归档示例：不是当前生产调度配置。
-# 部署时在私有环境中设置 SHOWCASE_ROOT 与 JQ_BACKTEST_ID；不要写入仓库。
-
-SHOWCASE_ROOT=/path/to/ai-agent-showcase
-JQ_BACKTEST_ID=
-
-15 15 * * 1-5 cd "$SHOWCASE_ROOT" && test -n "$JQ_BACKTEST_ID" && python3 scripts/fetch_joinquant_full.py
-20 15 * * 1-5 cd "$SHOWCASE_ROOT" && python3 scripts/update_portfolio_value_akshare.py

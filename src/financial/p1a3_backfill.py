@@ -37,7 +37,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import psycopg  # noqa: E402
+try:
+    import psycopg  # noqa: E402
+except ImportError:
+    psycopg = None
 import rising_streak  # noqa: E402  复用 DATASET/SOURCE/DSN 与 finance-adapter 路径注入
 from trade_calendar import is_trading_day  # noqa: E402
 
@@ -811,6 +814,8 @@ def main():
     from finance_p0a1.baostock_current_reader import resolve_current_baostock_scope
     # 费用模型最先加载：配置缺失/非法直接 fail-closed，不进入回填主流程
     fee = load_fee_model()
+    if psycopg is None:
+        raise RuntimeError("database features require optional package psycopg")
     with psycopg.connect(dsn, connect_timeout=5) as conn:
         scope = resolve_current_baostock_scope(conn, dataset_id=rising_streak.DATASET)
         latest = str(scope['latest_trade_date'])

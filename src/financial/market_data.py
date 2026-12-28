@@ -10,7 +10,10 @@ API格式：
 - 外汇: hq.sinajs.cn/list=fx_susdcny
 """
 
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
 import re
 import math
 from datetime import datetime
@@ -62,6 +65,8 @@ def _validate_ohlc(data: dict) -> dict:
 
 def fetch_nasdaq_futures() -> dict:
     """抓取纳指期货（替代纳指100现货）"""
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     try:
         url = f"{SINA_HQ}/list=hf_NQ"
         r = requests.get(url, timeout=10, headers={"Referer": "https://finance.sina.com.cn"})
@@ -91,6 +96,8 @@ def fetch_nasdaq_futures() -> dict:
 
 def fetch_us_stock(symbol: str) -> dict:
     """抓取美股个股"""
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     sina_code = US_STOCKS.get(symbol)
     if not sina_code:
         return {"error": f"不支持的代码: {symbol}"}
@@ -130,6 +137,8 @@ def fetch_usd_cny() -> dict:
     fx_susdcny 的实测布局是 time,bid,latest,spread,...,ask,high,low；
     不再把无意义的第 5 列当作买价。
     """
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     try:
         url = f"{SINA_HQ}/list=fx_susdcny"
         r = requests.get(url, timeout=10, headers={"Referer": "https://finance.sina.com.cn"})
@@ -151,6 +160,8 @@ def fetch_usd_cny() -> dict:
 
 def fetch_dow_futures() -> dict:
     """抓取道指期货"""
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     try:
         url = f"{SINA_HQ}/list=hf_YM"  # 道指期货代码是 hf_YM
         r = requests.get(url, timeout=10, headers={"Referer": "https://finance.sina.com.cn"})
@@ -172,6 +183,8 @@ def fetch_dow_futures() -> dict:
 
 def fetch_sp500_futures() -> dict:
     """抓取标普500期货"""
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     try:
         url = f"{SINA_HQ}/list=hf_ES"  # 标普期货代码是 hf_ES
         r = requests.get(url, timeout=10, headers={"Referer": "https://finance.sina.com.cn"})
@@ -193,6 +206,8 @@ def fetch_sp500_futures() -> dict:
 
 def fetch_a_share_index(index_code: str, name: str) -> dict:
     """抓取A股指数"""
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     try:
         url = f"{SINA_HQ}/list={index_code}"
         r = requests.get(url, timeout=10, headers={"Referer": "https://finance.sina.com.cn"})

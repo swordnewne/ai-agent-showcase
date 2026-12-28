@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">AI Agent Engineering — Evidence, State &amp; Execution</title>
+  <desc id="desc">Three flagship systems built on shared state, evidence, permission and verification principles.</desc>
+  <defs>
+    <linearGradient id="hero" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#f4f6fb"/>
+  <rect x="0" y="0" width="1600" height="245" fill="url(#hero)"/>
+  <text x="90" y="66" fill="#93c5fd" font-family="Inter,Segoe UI,sans-serif" font-size="19" font-weight="700" letter-spacing="3">AI AGENT ENGINEERING · PORTFOLIO</text>
+  <text x="90" y="133" fill="#ffffff" font-family="Inter,Segoe UI,sans-serif" font-size="52" font-weight="750">Evidence. State. Execution.</text>
+  <text x="90" y="188" fill="#dbeafe" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="27">让模型参与判断，但不让模型独自定义事实</text>
+
+  <!-- Card 1 -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="290" width="460" height="405" rx="22" fill="#ffffff"/>
+    <rect x="70" y="290" width="460" height="7" rx="3" fill="#2563eb"/>
+  </g>
+  <text x="105" y="342" fill="#2563eb" font-family="Inter,sans-serif" font-size="18" font-weight="700">01 · AUTONOMOUS TRADING</text>
+  <text x="105" y="390" fill="#0f172a" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="31" font-weight="700">自治交易与风控平台</text>
+  <text x="105" y="427" fill="#475569" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="20">多模型工作流与可恢复执行</text>
+  <g font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" text-anchor="middle">
+    <rect x="105" y="475" width="80" height="48" rx="10" fill="#eff6ff"/><text x="145" y="506" fill="#1e40af">计划</text>
+    <text x="192" y="506" fill="#94a3b8">→</text>
+    <rect x="202" y="475" width="80" height="48" rx="10" fill="#eff6ff"/><text x="242" y="506" fill="#1e40af">复核</text>
+    <text x="289" y="506" fill="#94a3b8">→</text>
+    <rect x="299" y="475" width="80" height="48" rx="10" fill="#eff6ff"/><text x="339" y="506" fill="#1e40af">执行</text>
+    <text x="386" y="506" fill="#94a3b8">→</text>
+    <rect x="396" y="475" width="80" height="48" rx="10" fill="#eff6ff"/><text x="436" y="506" fill="#1e40af">回执</text>
+  </g>
+  <rect x="105" y="545" width="390" height="44" rx="10" fill="#f8fafc"/>
+  <text x="300" y="574" fill="#334155" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19">五类事实分离 · 独立回执</text>
+  <text x="105" y="642" fill="#475569" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19">两批共享风险包络 · 未知结果失败关闭</text>
+
+  <!-- Card 2 -->
+  <g filter="url(#shadow)">
+    <rect x="570" y="290" width="460" height="405" rx="22" fill="#ffffff"/>
+    <rect x="570" y="290" width="460" height="7" rx="3" fill="#7c3aed"/>
+  </g>
+  <text x="605" y="342" fill="#7c3aed" font-family="Inter,sans-serif" font-size="18" font-weight="700">02 · DIALECT ANNOTATION</text>
+  <text x="605" y="390" fill="#0f172a" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="31" font-weight="700">方言标注与听审系统</text>
+  <text x="605" y="427" fill="#475569" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="20">多 Agent 证据治理与授权交付</text>
+  <g font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" text-anchor="middle">
+    <rect x="605" y="475" width="86" height="48" rx="10" fill="#f5f3ff"/><text x="648" y="506" fill="#5b21b6">盲听</text>
+    <text x="705" y="506" fill="#94a3b8">→</text>
+    <rect x="720" y="475" width="86" height="48" rx="10" fill="#f5f3ff"/><text x="763" y="506" fill="#5b21b6">考字</text>
+    <text x="820" y="506" fill="#94a3b8">→</text>
+    <rect x="835" y="475" width="86" height="48" rx="10" fill="#f5f3ff"/><text x="878" y="506" fill="#5b21b6">回读</text>
+  </g>
+  <rect x="605" y="545" width="390" height="44" rx="10" fill="#f8fafc"/>
+  <text x="800" y="574" fill="#334155" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19">两路听音 · 同一票据台账</text>
+  <text x="605" y="642" fill="#475569" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19">五级权限分离 · 三份快照对账</text>
+
+  <!-- Card 3 -->
+  <g filter="url(#shadow)">
+    <rect x="1070" y="290" width="460" height="405" rx="22" fill="#ffffff"/>
+    <rect x="1070" y="290" width="460" height="7" rx="3" fill="#0d9488"/>
+  </g>
+  <text x="1105" y="342" fill="#0d9488" font-family="Inter,sans-serif" font-size="18" font-weight="700">03 · A-SHARE RESEARCH</text>
+  <text x="1105" y="390" fill="#0f172a" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="31" font-weight="700">A 股盘前研究系统</text>
+  <text x="1105" y="427" fill="#475569" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="20">版本化数据与前瞻评估</text>
+  <g font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" text-anchor="middle">
+    <rect x="1105" y="475" width="86" height="48" rx="10" fill="#f0fdfa"/><text x="1148" y="506" fill="#0f766e">证据</text>
+    <text x="1205" y="506" fill="#94a3b8">→</text>
+    <rect x="1220" y="475" width="86" height="48" rx="10" fill="#f0fdfa"/><text x="1263" y="506" fill="#0f766e">评审</text>
+    <text x="1320" y="506" fill="#94a3b8">→</text>
+    <rect x="1335" y="475" width="86" height="48" rx="10" fill="#f0fdfa"/><text x="1378" y="506" fill="#0f766e">回填</text>
+  </g>
+  <rect x="1105" y="545" width="390" height="44" rx="10" fill="#f8fafc"/>
+  <text x="1300" y="574" fill="#334155" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19">输入哈希 · 无状态模型评审</text>
+  <text x="1105" y="642" fill="#475569" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19">点时数据 · 未到期样本不置零</text>
+
+  <rect x="70" y="742" width="1460" height="108" rx="22" fill="#0f172a"/>
+  <text x="110" y="787" fill="#93c5fd" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="20" font-weight="700">共享工程底座</text>
+  <g font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="21" fill="#f8fafc" text-anchor="middle">
+    <rect x="330" y="765" width="190" height="54" rx="12" fill="#1e293b"/><text x="425" y="800">持久化状态机</text>
+    <rect x="545" y="765" width="190" height="54" rx="12" fill="#1e293b"/><text x="640" y="800">幂等与恢复</text>
+    <rect x="760" y="765" width="190" height="54" rx="12" fill="#1e293b"/><text x="855" y="800">权限与隔离</text>
+    <rect x="975" y="765" width="190" height="54" rx="12" fill="#1e293b"/><text x="1070" y="800">证据哈希</text>
+    <rect x="1190" y="765" width="240" height="54" rx="12" fill="#1e293b"/><text x="1310" y="800">合成故障测试与 CI</text>
+  </g>
+</svg>

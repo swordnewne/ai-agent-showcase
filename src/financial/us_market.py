@@ -33,7 +33,10 @@ import re
 import time
 from pathlib import Path
 
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
 
 SINA_US_K = "https://stock.finance.sina.com.cn/usstock/api/jsonp_v2.php/x/US_MinKService.getDailyK"
 NDX_SYMBOL = ".NDX"  # 纳斯达克100（非综合指数）
@@ -49,6 +52,8 @@ def fetch_ndx_closes(use_cache: bool = True) -> dict:
         {"2026-09-17": 29446.98, "2026-09-18": 29644.17, ...}
         失败返回 {}
     """
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     if use_cache and CACHE_FILE.exists():
         try:
             age = time.time() - CACHE_FILE.stat().st_mtime

@@ -18,7 +18,10 @@ import sys
 import json
 import time
 import hashlib
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
 import importlib.util
 import tempfile
 import shutil
@@ -500,6 +503,8 @@ def call_deepseek(prompt: str, max_tokens: int = 6000, _retry: bool = True) -> d
       - 开启 JSON 模式，减少 markdown 包裹和解释文字。
       - 遇截断/解析失败自动提高上限重试一次。
     """
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     api_key, base_url, model, backup_key, reasoning_effort = _load_deepseek_config()
 
     if not api_key:
@@ -512,6 +517,8 @@ def call_deepseek(prompt: str, max_tokens: int = 6000, _retry: bool = True) -> d
 
     def _do_request(key: str):
         """用指定 key 发起一次请求，返回 (result, auth_error)"""
+        if requests is None:
+            raise RuntimeError("network features require optional package requests")
         try:
             url = f"{base_url}/chat/completions"
             headers = {

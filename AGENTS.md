@@ -1,12 +1,10 @@
-## graphify
+# Repository Guide for Agents
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
-
-When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
-
-Rules:
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- 本仓库是简历/作品集性质的公开工程展示仓，主内容位于 `projects/`、`src/` 与 `tests/`。
+- 修改前阅读对应项目的 README 与架构说明，不要从 Git 历史恢复已清理的旧社区页或运维脚本。
+- 公开代码默认只依赖 Python 标准库、离线运行，不访问网络，不写真实平台。
+- 禁止提交凭据、账户信息、客户音频/词表、任务 ID、内部路径与生产数据库。
+- 不新增收益、胜率或准确率宣传；测试数不得表述为业务准确率。
+- 文档遵循中文全角标点，代码标识使用反引号，事实边界集中放在各页末尾“验证与公开边界”小节。
+- 修改代码或文档后运行：
+  `python3 -m unittest discover -s tests -p "test_*.py"`

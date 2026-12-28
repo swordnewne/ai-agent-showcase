@@ -12,7 +12,10 @@ import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
 
 WORKSPACE = os.environ.get("NIKO_WORKSPACE") or os.path.expanduser("~/.niko")
 CACHE_PATH = Path(WORKSPACE) / "data" / "trade_calendar.json"
@@ -156,6 +159,8 @@ def build_year(year: int, holidays: list[str], *, source: str, source_url: str,
 
 def refresh_from_sse(year: int | None = None, timeout: int = 15, path: Path | None = None) -> dict:
     """Fetch the SSE annual closure notice and atomically refresh one full year."""
+    if requests is None:
+        raise RuntimeError("network features require optional package requests")
     path = path or CACHE_PATH
     response = requests.get(
         SSE_URL,

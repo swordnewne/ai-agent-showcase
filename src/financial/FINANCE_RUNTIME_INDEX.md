@@ -1,39 +1,34 @@
-# A 股盘前研究：公开架构边界
+# A 股盘前研究：公开代码导览
 
-> 本文是公开代码导览，不是生产运行手册。内部主机路径、数据库凭据、实时任务配置和交付地址不属于公开展示范围。
+[项目说明](../../projects/a-share-research/README.md) · [架构图](../../projects/a-share-research/architecture.md)
 
-## 公开调用链
+本文件列出公开展示的主链路源码。它是代码导览，不是生产部署手册；内部主机路径、数据库凭据、调度配置和交付地址不属于公开内容。
 
-`preopen_guard` 负责运行守卫与交付确认，`preopen_report` 组织报告链路：
+## 调用链
 
-1. 读取交易日历，缺失或年份不完整时显式失败；
-2. 获取并核验新闻快照，保留来源、发布时间与覆盖缺口；
-3. 从历史数据集筛选候选，执行完整性检查；
-4. 生成带哈希的模型输入快照，保存原始响应与校验结果；
-5. 执行冻结量表预评、逐只评审、空头审查与本地风险闸门；
-6. 输出机读决策和 Markdown 报告，计算结果与模型叙述分开标注；
-7. 盘后通过 staging → validated 状态机入库，并按 T+1 / T+2 / T+3 规则回填。
+1. `trade_calendar` 验证交易日覆盖，`preopen_runs` 读取上一次有效运行的新闻截止点；
+2. `news_window` 组织双条件新闻窗口并去重；
+3. `rising_streak` 在点时历史数据上筛选候选并检查完整性；
+4. `preopen_report` 生成输入快照并记录哈希；
+5. `score_prescreen` 执行冻结量表预评，`p0a8_review` 执行逐只模型评审、条件复核与风险闸门；
+6. `preopen_guard` 负责运行锁、报告回执与交付确认；
+7. `p1a3_backfill` 按窗口、费用模型和不可成交状态回填样本。
 
-## 代码入口
+## 核心模块
 
 | 模块 | 职责 |
 |---|---|
-| `trade_calendar.py` | 交易日历读取与显式刷新 |
-| `news_window.py` | 新闻时间窗口与发布时间去重门禁 |
-| `preopen_report.py` | 报告主链路与证据快照 |
-| `rising_streak.py` | PIT 候选筛选与历史完整性检查 |
-| `score_prescreen.py` | 冻结量表纯脚本预评 |
-| `p0a8_review.py` | 独立模型评审与风险闸门 |
-| `p1a3_backfill.py` | 前瞻回填、费用和基准超额统计 |
-| `llm_config.py` | 环境变量优先的模型配置加载 |
+| [`trade_calendar.py`](trade_calendar.py) | 交易日历读取、年份覆盖与完整性校验 |
+| [`news_window.py`](news_window.py) | 新闻时间窗口与条目去重 |
+| [`rising_streak.py`](rising_streak.py) | 点时候选筛选与历史完整性检查 |
+| [`preopen_report.py`](preopen_report.py) | 报告主链路、输入快照与证据整理 |
+| [`score_prescreen.py`](score_prescreen.py) | 冻结量表纯脚本预评 |
+| [`p0a8_review.py`](p0a8_review.py) | 无状态模型评审、复核与风险闸门 |
+| [`preopen_guard.py`](preopen_guard.py) / [`preopen_runs.py`](preopen_runs.py) | 运行守卫、持久化运行记录与投递回执 |
+| [`p1a3_backfill.py`](p1a3_backfill.py) / [`fee_model.json`](fee_model.json) | 前瞻回填、费用与样本状态 |
 
-## 职责边界
-
-- 脚本准备、模型评分、风险闸门和消息投递是不同事实，不混写为一次“Agent 已完成”。
-- 模型回执必须引用相同输入哈希，候选范围与字段类型由本地程序校验。
-- 新闻标题、已核实正文、官方实际值和模型推断具有不同证据等级。
-- 生产数据库与调度器不随公开仓分发；公开测试使用临时文件、合成数据或 Mock。
+目录中其余 Python 文件是上述主链路直接依赖的数据、市场日历或证据辅助模块。
 
 ## 验证口径
 
-公开仓中的离线测试只证明当前代码在测试 fixture 下的行为。历史运行数量、收益或覆盖率若不能随附可公开复核的原始证据，不作为当前能力承诺。
+离线测试使用临时文件、合成响应与 Mock，覆盖新闻窗口、交易日历和交付守卫。它们证明公开代码的契约行为，不替代生产数据验收，也不代表策略收益。
